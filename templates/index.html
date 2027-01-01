@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeTracker — NSE, BSE & Global Trading Terminal</title>
+  <meta name="description" content="TradeTracker equity analysis terminal across NSE, BSE, and global markets with interactive candlestick charts, JEV Model execution levels, and live news.">
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <!-- TradingView Lightweight Charts -->
+  <script src="/static/js/lightweight-charts.js"></script>
+</head>
+<body class="groww-theme">
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner container">
+      <!-- Brand Logo (Unique TradeTracker Emblem) -->
+      <div class="brand-wrapper" id="brand-home" title="TradeTracker Home">
+        <div class="brand-logo-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="6" fill="#19191B" stroke="#F59E0B" stroke-width="1.5"/>
+            <circle cx="14" cy="14" r="6" stroke="#F59E0B" stroke-width="1.5"/>
+            <line x1="14" y1="4" x2="14" y2="9" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="14" y1="19" x2="14" y2="24" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="4" y1="14" x2="9" y2="14" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="19" y1="14" x2="24" y2="14" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Trade<span class="brand-accent">Tracker</span></span>
+          <span class="brand-sub">NSE · BSE · Global</span>
+        </div>
+      </div>
+
+      <!-- Center Search Bar -->
+      <div class="search-container">
+        <div class="search-box-wrapper" id="search-box-wrapper">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="company-search-input"
+            name="stock_symbol_query"
+            placeholder="Search NSE, BSE or global stock"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-form-type="other"
+            aria-label="Search symbol or company"
+          >
+          <kbd class="search-shortcut">⌘K</kbd>
+          <button id="search-clear-btn" class="search-clear-btn" title="Clear search" style="display:none;" aria-label="Clear search">&times;</button>
+        </div>
+
+        <!-- Autocomplete Suggestions Dropdown -->
+        <div class="search-dropdown" id="search-dropdown" style="display: none;">
+          <div class="search-dropdown-header">
+            <span>Companies & tickers</span>
+            <span class="search-hint">Enter to select</span>
+          </div>
+          <div class="search-dropdown-list" id="search-dropdown-list">
+            <!-- Dynamic search results rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="header-actions">
+        <div class="market-status-pill" id="market-status-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="status-text">Live feed</span>
+        </div>
+
+        <button class="btn btn-api-config" id="btn-open-jev-modal" title="Configure JEV Model API endpoint and key" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20V10"></path>
+            <path d="M18 20V4"></path>
+            <path d="M6 20v-4"></path>
+          </svg>
+          <span class="btn-text">JEV API</span>
+          <span class="api-mode-tag" id="header-api-mode-tag">Simulated</span>
+        </button>
+
+        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle light or dark theme" aria-label="Toggle theme">
+          <svg class="theme-icon moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Market Ticker Ribbon -->
+  <div class="ticker-tape-bar">
+    <div class="container ticker-tape-container" id="ticker-tape-container">
+      <div class="tape-track" id="tape-track">
+        <div class="tape-item" data-symbol="^NSEI">
+          <span class="sym">NIFTY 50</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item active" data-symbol="RELIANCE.NS">
+          <span class="sym">RELIANCE.NS</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="^BSESN">
+          <span class="sym">SENSEX</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="RELIANCE.BO">
+          <span class="sym">RELIANCE.BO</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="AAPL">
+          <span class="sym">AAPL</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="NVDA">
+          <span class="sym">NVDA</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="HSBA.L">
+          <span class="sym">HSBA.L</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+        <div class="tape-item" data-symbol="7203.T">
+          <span class="sym">7203.T</span>
+          <span class="val">--</span>
+          <span class="chg positive">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Trading Dashboard + Right News Panel -->
+  <div class="workspace-shell">
+  <main class="main-dashboard">
+    <!-- Home View: Unified Filter Bar, Top Movers & 2x2 Share Boxes -->
+    <section class="home-tips-view" id="home-tips-view">
+      <!-- Single Unified Terminal Filter Bar -->
+      <div class="terminal-filter-bar" id="tools-grid">
+        <button type="button" class="tool-tile active" data-tool="ALL">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>All</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="NSE">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+          <span>NSE</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="BSE">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          <span>BSE</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="GLOBAL">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          <span>World</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="IPO" data-hinglish="Naye aur haal hi mein list hue IPO shares ki live list aur price movement">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l18-5v12L3 14v-3z"></path></svg>
+          <span>IPO</span>
+          <span class="tool-count-badge" id="ipo-count-badge">5</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="BUY" data-hinglish="Sirf wahi shares dikhata hai jinme Signal Engine ne BUY signal diya hai">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          <span>Buy Screener</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="INTRADAY" data-hinglish="Aaj sabse zyada upar ya neeche move hone wale shares (high momentum)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline></svg>
+          <span>Intraday</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="BANKING">
+          <span>Banking</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="TECH">
+          <span>IT &amp; Tech</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="ENERGY">
+          <span>Energy &amp; Auto</span>
+        </button>
+      </div>
+
+      <!-- Top movers today -->
+      <div class="explore-section" id="movers-section">
+        <div class="explore-section-head">
+          <h2>Top movers today</h2>
+          <div class="movers-filter-pills">
+            <button type="button" class="mover-pill active" data-mover="GAINERS">Gainers</button>
+            <button type="button" class="mover-pill" data-mover="LOSERS">Losers</button>
+            <button type="button" class="mover-pill" data-mover="ALL">All</button>
+          </div>
+        </div>
+        <div class="movers-cards-grid" id="movers-grid">
+          <div class="tips-loading-state">Loading top movers...</div>
+        </div>
+      </div>
+
+      <!-- Multiple Big Share-List Boxes (News-Based + Profit Booking Targets) -->
+      <div class="multi-boxes-stack" id="multi-boxes-stack">
+        <!-- Box 1: Popular NSE India Stocks -->
+        <div class="explore-section big-list-box" id="box-nse">
+          <div class="explore-section-head">
+            <h2>Popular NSE India Stocks</h2>
+            <span class="meta-label">News catalyst &bull; Profit booking target</span>
+          </div>
+          <div class="stocks-list-table">
+            <div class="stocks-list-columns">
+              <span>Company &amp; important news</span>
+              <span>Book profit</span>
+              <span>Market price</span>
+            </div>
+            <div class="stocks-list-rows" id="rows-nse">
+              <div class="tips-loading-state">Loading NSE stocks...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Box 2: Active & Recent IPO Listings -->
+        <div class="explore-section big-list-box" id="box-ipo">
+          <div class="explore-section-head">
+            <h2>Active &amp; Recent IPO Listings</h2>
+            <span class="meta-label">News catalyst &bull; Profit booking target</span>
+          </div>
+          <div class="stocks-list-table">
+            <div class="stocks-list-columns">
+              <span>Company &amp; important news</span>
+              <span>Book profit</span>
+              <span>Market price</span>
+            </div>
+            <div class="stocks-list-rows" id="rows-ipo">
+              <div class="tips-loading-state">Loading IPO listings...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Box 3: Popular BSE India Stocks -->
+        <div class="explore-section big-list-box" id="box-bse">
+          <div class="explore-section-head">
+            <h2>Popular BSE India Stocks</h2>
+            <span class="meta-label">News catalyst &bull; Profit booking target</span>
+          </div>
+          <div class="stocks-list-table">
+            <div class="stocks-list-columns">
+              <span>Company &amp; important news</span>
+              <span>Book profit</span>
+              <span>Market price</span>
+            </div>
+            <div class="stocks-list-rows" id="rows-bse">
+              <div class="tips-loading-state">Loading BSE stocks...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Box 4: US & World Stocks -->
+        <div class="explore-section big-list-box" id="box-global">
+          <div class="explore-section-head">
+            <h2>Popular US &amp; World Stocks</h2>
+            <span class="meta-label">News catalyst &bull; Profit booking target</span>
+          </div>
+          <div class="stocks-list-table">
+            <div class="stocks-list-columns">
+              <span>Company &amp; important news</span>
+              <span>Book profit</span>
+              <span>Market price</span>
+            </div>
+            <div class="stocks-list-rows" id="rows-global">
+              <div class="tips-loading-state">Loading global stocks...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stock Detail View: Shown when user clicks any share -->
+    <div id="stock-detail-view" style="display: none;">
+      <div class="detail-nav-bar">
+        <button type="button" class="btn-back-home" id="btn-back-to-tips">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>All market tips</span>
+        </button>
+      </div>
+    <!-- Row 1: Stock Hero Header & Quick Stats -->
+    <section class="stock-hero-section card">
+      <div class="hero-left">
+        <div class="stock-title-row">
+          <h1 class="stock-company-name" id="stock-company-name">Grow (U.S. Global Investors, Inc.)</h1>
+          <div class="symbol-badge-group">
+            <span class="badge badge-symbol" id="stock-symbol-badge">GROW</span>
+            <span class="badge badge-exchange" id="stock-exchange-badge">NASDAQ</span>
+            <span class="badge badge-sector" id="stock-sector-badge">Financial Services</span>
+          </div>
+        </div>
+
+        <div class="price-row">
+          <div class="price-group">
+            <span class="current-price" id="stock-current-price">$2.92</span>
+            <span class="currency-tag" id="stock-currency">USD</span>
+          </div>
+          <div class="change-group" id="stock-change-group">
+            <span class="price-change positive" id="stock-price-change">+$0.08</span>
+            <span class="percent-change positive" id="stock-percent-change">(+2.82%)</span>
+            <span class="market-time-label" id="stock-last-updated">Today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle: Day & 52-Week Range Sliders -->
+      <div class="hero-middle">
+        <div class="range-metric-item" data-hinglish="Aaj ka sabse kam (Low) aur sabse zyada (High) price aur abhi price kahan hai">
+          <div class="range-metric-header">
+            <span>Day low</span>
+            <span class="range-title">Day range</span>
+            <span>Day high</span>
+          </div>
+          <div class="range-slider-bar">
+            <div class="range-slider-fill" id="day-range-fill" style="left: 10%; width: 80%;"></div>
+            <div class="range-slider-marker" id="day-range-marker" style="left: 65%;"></div>
+          </div>
+          <div class="range-metric-footer">
+            <span class="mono" id="day-low-val">$2.85</span>
+            <span class="current-marker-label mono" id="day-current-val">$2.92</span>
+            <span class="mono" id="day-high-val">$2.98</span>
+          </div>
+        </div>
+
+        <div class="range-metric-item" data-hinglish="Pichle 1 saal (52 weeks) ka lowest aur highest price range">
+          <div class="range-metric-header">
+            <span>52W low</span>
+            <span class="range-title">52-week range</span>
+            <span>52W high</span>
+          </div>
+          <div class="range-slider-bar">
+            <div class="range-slider-fill" id="year-range-fill" style="left: 20%; width: 65%;"></div>
+            <div class="range-slider-marker" id="year-range-marker" style="left: 48%;"></div>
+          </div>
+          <div class="range-metric-footer">
+            <span class="mono" id="year-low-val">$2.10</span>
+            <span class="current-marker-label mono" id="year-current-val">$2.92</span>
+            <span class="mono" id="year-high-val">$3.68</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Quick Stat Cells -->
+      <div class="hero-right">
+        <div class="hero-stat-card" data-hinglish="Aaj total kitne shares buy/sell hue hain — zyada volume matlab strong activity">
+          <span class="stat-lbl">Volume</span>
+          <span class="stat-num mono" id="stat-hero-volume">384,200</span>
+        </div>
+        <div class="hero-stat-card" data-hinglish="Pichle trading din market band hone par share ka aakhri price">
+          <span class="stat-lbl">Prev close</span>
+          <span class="stat-num mono" id="stat-hero-prev-close">$2.84</span>
+        </div>
+        <div class="hero-stat-card" data-hinglish="Company ki total market value (Total Shares × Current Price)">
+          <span class="stat-lbl">Market cap</span>
+          <span class="stat-num mono" id="stat-hero-mktcap">$42.8M</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Main Chart Area + JEV Decision Engine -->
+    <div class="dashboard-grid">
+      <!-- Left Column: Interactive Charts -->
+      <div class="chart-column">
+        <div class="card chart-card">
+          <!-- Chart Control Bar -->
+          <div class="chart-controls-bar">
+            <div class="chart-type-toggle">
+              <button class="ctrl-btn active" id="btn-chart-candles" title="Candlestick chart">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 5v4"></path>
+                  <rect x="7" y="9" width="4" height="6" rx="1"></rect>
+                  <path d="M9 15v4"></path>
+                  <path d="M17 3v2"></path>
+                  <rect x="15" y="5" width="4" height="10" rx="1"></rect>
+                  <path d="M17 15v4"></path>
+                </svg>
+                <span>Candles</span>
+              </button>
+              <button class="ctrl-btn" id="btn-chart-line" title="Area and line chart">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 17l6-6 4 4 8-8"></path>
+                </svg>
+                <span>Line</span>
+              </button>
+            </div>
+
+            <div class="timeframe-selector" id="timeframe-selector">
+              <button class="tf-btn" data-tf="1m">1m</button>
+              <button class="tf-btn" data-tf="5m">5m</button>
+              <button class="tf-btn" data-tf="1H">1H</button>
+              <button class="tf-btn" data-tf="1D">1D</button>
+              <button class="tf-btn" data-tf="5D">5D</button>
+              <button class="tf-btn active" data-tf="1M">1M</button>
+              <button class="tf-btn" data-tf="6M">6M</button>
+              <button class="tf-btn" data-tf="1Y">1Y</button>
+              <button class="tf-btn" data-tf="5Y">5Y</button>
+              <button class="tf-btn" data-tf="ALL">ALL</button>
+            </div>
+
+            <div class="indicators-toggles-group">
+              <span class="indicator-group-label">Overlays</span>
+              <button class="chip-toggle active" id="toggle-sma20" data-hinglish="20-day Simple Moving Average: short-term trend line, price iske upar ho toh bullish">
+                <span class="color-dot dot-yellow"></span>SMA 20
+              </button>
+              <button class="chip-toggle active" id="toggle-sma50" data-hinglish="50-day Simple Moving Average: medium-term trend aur support/resistance batata hai">
+                <span class="color-dot dot-blue"></span>SMA 50
+              </button>
+              <button class="chip-toggle" id="toggle-ema200" data-hinglish="200-day Exponential Moving Average: long-term bull ya bear trend batata hai">
+                <span class="color-dot dot-purple"></span>EMA 200
+              </button>
+              <button class="chip-toggle" id="toggle-bollinger" data-hinglish="Bollinger Bands: market volatility aur price ke high/low squeeze zone dikhata hai">
+                <span class="color-dot dot-cyan"></span>BB
+              </button>
+            </div>
+          </div>
+
+          <!-- Chart Crosshair Legend -->
+          <div class="chart-legend" id="chart-legend">
+            <span class="legend-item"><span class="lbl">Date</span> <strong id="legend-date" class="mono">--</strong></span>
+            <span class="legend-item"><span class="lbl">O</span> <strong id="legend-open" class="mono">--</strong></span>
+            <span class="legend-item"><span class="lbl">H</span> <strong id="legend-high" class="mono">--</strong></span>
+            <span class="legend-item"><span class="lbl">L</span> <strong id="legend-low" class="mono">--</strong></span>
+            <span class="legend-item"><span class="lbl">C</span> <strong id="legend-close" class="mono">--</strong></span>
+            <span class="legend-item"><span class="lbl">Vol</span> <strong id="legend-vol" class="mono">--</strong></span>
+          </div>
+
+          <!-- Main TradingView Chart Container -->
+          <div class="chart-container" id="tv-main-chart">
+            <div class="chart-loader" id="chart-loader">
+              <div class="spinner"></div>
+              <span>Loading chart data</span>
+            </div>
+          </div>
+
+          <!-- Sub-Indicator Panels -->
+          <div class="sub-charts-wrapper">
+            <div class="sub-chart-header">
+              <div class="sub-tabs">
+                <button class="sub-tab active" id="subtab-rsi" data-hinglish="RSI (0-100): 70 ke upar Overbought (mehenga) aur 30 ke neeche Oversold (sasta/bounce chance)">RSI (14)</button>
+                <button class="sub-tab" id="subtab-macd" data-hinglish="MACD: Trend aur momentum direction batata hai — jab blue line upar cross kare toh bullish">MACD (12, 26, 9)</button>
+                <button class="sub-tab" id="subtab-volume" data-hinglish="Volume Profile: Kis price level par sabse zyada buying aur selling hui hai">Volume profile</button>
+              </div>
+              <div class="sub-stat-summary" id="sub-stat-summary">
+                <span class="mono" id="sub-indicator-value">RSI: 52.65 &bull; Neutral</span>
+              </div>
+            </div>
+            <div class="sub-chart-container" id="tv-sub-chart"></div>
+          </div>
+        </div>
+
+        <!-- Pivot Levels Card -->
+        <div class="card pivots-technical-card">
+          <div class="card-header">
+            <h3>Pivot points & support / resistance</h3>
+            <span class="meta-label">Classic method</span>
+          </div>
+          <div class="pivots-grid" data-hinglish="Pivot Points: R1/R2/R3 resistance (rukaavat) levels hain aur S1/S2/S3 support (sahara) levels">
+            <div class="pivot-cell resistance">
+              <span class="p-lbl">R3</span>
+              <span class="p-val mono" id="pivot-r3">--</span>
+            </div>
+            <div class="pivot-cell resistance">
+              <span class="p-lbl">R2</span>
+              <span class="p-val mono" id="pivot-r2">--</span>
+            </div>
+            <div class="pivot-cell resistance">
+              <span class="p-lbl">R1</span>
+              <span class="p-val mono" id="pivot-r1">--</span>
+            </div>
+            <div class="pivot-cell pivot-center">
+              <span class="p-lbl">Pivot</span>
+              <span class="p-val mono" id="pivot-central">--</span>
+            </div>
+            <div class="pivot-cell support">
+              <span class="p-lbl">S1</span>
+              <span class="p-val mono" id="pivot-s1">--</span>
+            </div>
+            <div class="pivot-cell support">
+              <span class="p-lbl">S2</span>
+              <span class="p-val mono" id="pivot-s2">--</span>
+            </div>
+            <div class="pivot-cell support">
+              <span class="p-lbl">S3</span>
+              <span class="p-val mono" id="pivot-s3">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: JEV Model Decision Station -->
+      <aside class="jev-column">
+        <div class="card jev-card" id="jev-decision-card">
+          <!-- JEV Card Header -->
+          <div class="jev-header">
+            <div class="jev-header-title">
+              <div class="jev-icon-ring" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h2>Signal Engine</h2>
+                <div class="jev-subtitle">
+                  <span class="status-indicator-dot" id="jev-status-dot"></span>
+                  <span id="jev-engine-mode-text">Quantitative Signal Engine</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-icon-refresh" id="btn-refresh-jev" title="Recalculate signals" aria-label="Recalculate signals">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 2v6h-6"></path>
+                <path d="M21 13a9 9 0 1 1-3-7.7L21 8"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Primary Recommendation Box -->
+          <div class="jev-recommendation-box" id="jev-recommendation-box">
+            <div class="recommendation-badge-container">
+              <span class="rec-label">Model signal</span>
+              <div class="rec-badge bullish" id="jev-action-badge">
+                <span class="rec-dot" id="jev-rec-icon" aria-hidden="true"></span>
+                <span class="rec-text" id="jev-rec-text">STRONG BUY</span>
+              </div>
+            </div>
+
+            <!-- Speedometer / Score Meter -->
+            <div class="speedometer-wrapper">
+              <div class="speedometer-arc">
+                <div class="gauge-zones"></div>
+                <div class="gauge-needle" id="gauge-needle" style="transform: translateX(-50%) rotate(45deg);"></div>
+                <div class="gauge-center-cap"></div>
+              </div>
+              <div class="gauge-labels">
+                <span>Strong sell</span>
+                <span>Neutral</span>
+                <span>Strong buy</span>
+              </div>
+              <div class="gauge-score-display mono" id="gauge-score-display">+65 / 100</div>
+            </div>
+
+            <!-- Model Confidence -->
+            <div class="confidence-bar-wrapper" data-hinglish="Technical indicators ke hisaab se signal kitna strong aur reliable hai (0-100%)">
+              <div class="confidence-header">
+                <span>Model confidence</span>
+                <strong class="mono" id="jev-confidence-val">84.5%</strong>
+              </div>
+              <div class="confidence-progress">
+                <div class="confidence-fill" id="jev-confidence-fill" style="width: 84.5%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trader Execution Levels -->
+          <div class="trader-execution-levels">
+            <h4 class="section-heading">Execution plan</h4>
+
+            <div class="execution-grid">
+              <div class="exec-card entry-card" data-hinglish="Share kharidne ya position lene ke liye best price range">
+                <div class="exec-card-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                  <span>Entry zone</span>
+                </div>
+                <div class="exec-card-val mono" id="jev-entry-zone">$2.85 - $2.92</div>
+                <div class="exec-card-sub">Accumulation range</div>
+              </div>
+
+              <div class="exec-card target1-card" data-hinglish="Pehla profit booking level jahan munafa book kar sakte hain">
+                <div class="exec-card-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                  <span>Target 1</span>
+                </div>
+                <div class="exec-card-val mono" id="jev-target-1">$3.18</div>
+                <div class="exec-card-sub positive" id="jev-target-1-pct">+8.9% upside</div>
+              </div>
+
+              <div class="exec-card target2-card" data-hinglish="Agar momentum strong raha toh doosra lamba profit target">
+                <div class="exec-card-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                  <span>Target 2</span>
+                </div>
+                <div class="exec-card-val mono" id="jev-target-2">$3.45</div>
+                <div class="exec-card-sub positive" id="jev-target-2-pct">Extended target</div>
+              </div>
+
+              <div class="exec-card stoploss-card" data-hinglish="Nuksan rokne ka level — agar price isse neeche jaye toh exit karna safe hai">
+                <div class="exec-card-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  <span>Stop loss</span>
+                </div>
+                <div class="exec-card-val mono" id="jev-stop-loss">$2.74</div>
+                <div class="exec-card-sub negative" id="jev-stop-loss-pct">-6.1% risk limit</div>
+              </div>
+            </div>
+
+            <div class="risk-reward-banner" data-hinglish="1 rupaye ke risk par kitne rupaye ka expected profit mil sakta hai">
+              <div class="rr-item">
+                <span class="lbl">Risk / reward</span>
+                <strong class="mono" id="jev-rr-ratio">1 : 2.9</strong>
+              </div>
+              <div class="rr-divider"></div>
+              <div class="rr-item">
+                <span class="lbl">Timeframe</span>
+                <strong id="jev-time-horizon">Swing (5-15 days)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantitative Indicator Matrix -->
+          <div class="jev-matrix-section">
+            <h4 class="section-heading">Quantitative signals</h4>
+            <div class="matrix-list">
+              <div class="matrix-item">
+                <div class="matrix-name">
+                  <span class="dot" id="dot-rsi"></span>
+                  <span>RSI momentum</span>
+                </div>
+                <span class="matrix-status positive" id="matrix-rsi-status">Bullish (54.2)</span>
+              </div>
+              <div class="matrix-item">
+                <div class="matrix-name">
+                  <span class="dot" id="dot-trend"></span>
+                  <span>Trend confluence</span>
+                </div>
+                <span class="matrix-status positive" id="matrix-trend-status">Above 20/50 SMA</span>
+              </div>
+              <div class="matrix-item">
+                <div class="matrix-name">
+                  <span class="dot" id="dot-macd"></span>
+                  <span>MACD velocity</span>
+                </div>
+                <span class="matrix-status positive" id="matrix-macd-status">Bullish cross</span>
+              </div>
+              <div class="matrix-item">
+                <div class="matrix-name">
+                  <span class="dot" id="dot-bb"></span>
+                  <span>Bollinger volatility</span>
+                </div>
+                <span class="matrix-status neutral" id="matrix-bb-status">Mid-band squeeze</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Model Rationale -->
+          <div class="jev-rationale-box">
+            <div class="rationale-header">
+              <strong>Signal rationale</strong>
+            </div>
+            <p class="rationale-text" id="jev-rationale-text">
+              TradeTracker Signal Engine detects a bullish breakout setup. Price has reclaimed the 20-day SMA on supportive volume, leaving room for continuation with stop loss anchored below support.
+            </p>
+          </div>
+
+          <!-- Connect Production JEV API (Hidden from UI) -->
+          <div class="jev-api-plug-box" style="display: none;">
+            <div class="plug-left">
+              <strong>Production JEV API</strong>
+              <p>Connect an external endpoint and bearer key</p>
+            </div>
+            <button class="btn btn-sm btn-outline" id="btn-plug-api">Configure</button>
+          </div>
+        </div>
+
+        <!-- Simulated Order Book / Market Depth -->
+        <div class="card market-depth-card">
+          <div class="card-header">
+            <h3>Market depth</h3>
+            <span class="meta-label">Simulated order book</span>
+          </div>
+          <div class="depth-tables-wrapper">
+            <div class="depth-col bids-col">
+              <div class="depth-head">
+                <span>Bid qty</span>
+                <span>Bid price</span>
+              </div>
+              <div class="depth-rows" id="bids-rows">
+                <div class="depth-row"><span class="qty mono">1,450</span><span class="prc mono positive">$2.92</span><div class="depth-bar-fill green-fill" style="width:85%"></div></div>
+                <div class="depth-row"><span class="qty mono">3,200</span><span class="prc mono positive">$2.91</span><div class="depth-bar-fill green-fill" style="width:95%"></div></div>
+                <div class="depth-row"><span class="qty mono">850</span><span class="prc mono positive">$2.90</span><div class="depth-bar-fill green-fill" style="width:60%"></div></div>
+                <div class="depth-row"><span class="qty mono">520</span><span class="prc mono positive">$2.89</span><div class="depth-bar-fill green-fill" style="width:40%"></div></div>
+              </div>
+              <div class="depth-total"><span>Total</span><strong class="mono" id="bids-total">6,020</strong></div>
+            </div>
+
+            <div class="depth-col asks-col">
+              <div class="depth-head">
+                <span>Ask price</span>
+                <span>Ask qty</span>
+              </div>
+              <div class="depth-rows" id="asks-rows">
+                <div class="depth-row"><span class="prc mono negative">$2.93</span><span class="qty mono">1,120</span><div class="depth-bar-fill red-fill" style="width:70%"></div></div>
+                <div class="depth-row"><span class="prc mono negative">$2.94</span><span class="qty mono">2,400</span><div class="depth-bar-fill red-fill" style="width:90%"></div></div>
+                <div class="depth-row"><span class="prc mono negative">$2.95</span><span class="qty mono">1,650</span><div class="depth-bar-fill red-fill" style="width:75%"></div></div>
+                <div class="depth-row"><span class="prc mono negative">$2.96</span><span class="qty mono">900</span><div class="depth-bar-fill red-fill" style="width:50%"></div></div>
+              </div>
+              <div class="depth-total"><span>Total</span><strong class="mono" id="asks-total">6,070</strong></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Row 3: Fundamental Ratios & Company Profile -->
+    <section class="company-fundamentals-section card">
+      <div class="card-header">
+        <h2>Company fundamentals</h2>
+        <span class="meta-label">Valuation & liquidity</span>
+      </div>
+
+      <div class="fundamentals-grid">
+        <div class="fund-metric-card" data-hinglish="Company ki total market value — badi market cap matlab zyada stable company">
+          <span class="f-lbl">Market capitalization</span>
+          <strong class="f-val mono" id="fund-mktcap">$42.85M</strong>
+          <span class="f-sub">Enterprise value</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Price-to-Earnings: ₹1 kamane ke liye aap kitne rupaye de rahe hain (kam P/E matlab sasta valuation)">
+          <span class="f-lbl">P/E ratio (trailing)</span>
+          <strong class="f-val mono" id="fund-pe">14.20</strong>
+          <span class="f-sub">Industry: 18.5</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Agle 12 mahine ke expected profit ke hisaab se P/E ratio">
+          <span class="f-lbl">Forward P/E</span>
+          <strong class="f-val mono" id="fund-fpe">12.80</strong>
+          <span class="f-sub">Next 12 months</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Price-to-Book: Company ki asli assets (book value) ke mukable share price kitna guna hai">
+          <span class="f-lbl">P/B ratio</span>
+          <strong class="f-val mono" id="fund-pb">1.15</strong>
+          <span class="f-sub">Price / book</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Earnings Per Share: Har ek share par company ne pichle 1 saal mein kitna profit kamaya">
+          <span class="f-lbl">EPS (TTM)</span>
+          <strong class="f-val mono" id="fund-eps">$0.22</strong>
+          <span class="f-sub">Earnings per share</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Company har saal shareholders ko profit ka kitna % dividend ke roop mein deti hai">
+          <span class="f-lbl">Dividend yield</span>
+          <strong class="f-val mono" id="fund-div">4.10%</strong>
+          <span class="f-sub">Annual distribution</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Beta: Market ke mukable share kitna tez hilti hai (>1 matlab zyada volatile)">
+          <span class="f-lbl">Beta (1Y volatility)</span>
+          <strong class="f-val mono" id="fund-beta">1.12</strong>
+          <span class="f-sub">Market sensitivity</span>
+        </div>
+        <div class="fund-metric-card" data-hinglish="Pichle 10 dino mein rozana average kitne shares trade hue (liquidity)">
+          <span class="f-lbl">10-day avg volume</span>
+          <strong class="f-val mono" id="fund-avgvol">310,000</strong>
+          <span class="f-sub">Daily liquidity</span>
+        </div>
+      </div>
+
+      <div class="company-about-container">
+        <h4 class="about-title">About</h4>
+        <p class="about-text" id="company-about-text">
+          Loading company profile and business operations summary.
+        </p>
+        <div class="company-meta-tags" id="company-meta-tags">
+          <span class="meta-tag"><strong>Industry</strong> <span id="meta-industry">Asset Management</span></span>
+          <span class="meta-tag"><strong>Exchange</strong> <span id="meta-exchange">NASDAQ</span></span>
+          <span class="meta-tag"><strong>Website</strong> <a href="#" id="meta-website" target="_blank" rel="noopener">--</a></span>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- Right Column: Inshorts-Style News Feed (Instagram Scrollbar + News Search Popup) -->
+  <aside class="news-sidebar-panel" aria-label="Market and stock news">
+    <div class="card news-panel-card">
+      <div class="news-panel-header">
+        <div>
+          <h2>Updated news</h2>
+          <span class="meta-label" id="news-context-label">Inshorts feed</span>
+        </div>
+        <button class="btn-icon-refresh" id="btn-refresh-news" title="Refresh news" aria-label="Refresh news">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2v6h-6"></path>
+            <path d="M21 13a9 9 0 1 1-3-7.7L21 8"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Specific News Search Bar + Related News Popup -->
+      <div class="news-search-wrapper">
+        <div class="news-search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="news-search-input"
+            name="news_topic_query"
+            placeholder="Search news (e.g. RBI, AI, Reliance)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search related news"
+          >
+          <button id="news-search-clear" class="search-clear-btn" title="Clear news search" style="display:none;" aria-label="Clear news search">&times;</button>
+        </div>
+
+        <!-- Related News Popup -->
+        <div class="news-search-popup" id="news-search-popup" style="display: none;">
+          <div class="news-popup-header">
+            <span id="news-popup-title">Related news</span>
+            <button type="button" class="news-popup-close" id="news-popup-close" aria-label="Close related news">&times;</button>
+          </div>
+          <div class="news-popup-list" id="news-popup-list"></div>
+        </div>
+      </div>
+
+      <!-- Instagram-style Vertical Scroll-Snap News Feed -->
+      <div class="news-ig-feed" id="news-feed-track">
+        <div class="news-empty-state">Loading latest market stories</div>
+      </div>
+    </div>
+  </aside>
+  </div>
+
+  <!-- Hinglish Short News Story Modal -->
+  <div class="modal-overlay" id="news-story-modal" style="display: none;">
+    <div class="modal-card news-story-modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="news-source-tag" id="story-modal-source">Market Wire</span>
+          <span class="meta-label" id="story-modal-time">Just now</span>
+        </div>
+        <button class="modal-close-btn" id="story-modal-close" aria-label="Close story">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3 class="story-modal-headline" id="story-modal-title">Loading story...</h3>
+        <div class="story-hinglish-box">
+          <span class="story-badge">Hinglish Short Story</span>
+          <p class="story-hinglish-text" id="story-modal-text">Story tayyar ho rahi hai...</p>
+        </div>
+        <ul class="story-points-list" id="story-modal-points"></ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="story-modal-done">Close</button>
+        <a class="btn btn-primary story-original-link" id="story-modal-link" href="#" target="_blank" rel="noopener noreferrer">Read original ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JEV Model API Configuration Modal -->
+  <div class="modal-overlay" id="jev-config-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h3>JEV Model API configuration</h3>
+        </div>
+        <button class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Connect a production JEV Model endpoint by entering the URL and bearer key below, or stay in simulation mode while testing.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="btn-mode-mock">Execution mode</label>
+          <div class="segmented-control">
+            <button type="button" class="segment-btn active" id="btn-mode-mock">
+              <span>Simulation engine</span>
+            </button>
+            <button type="button" class="segment-btn" id="btn-mode-real">
+              <span>Production API</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-jev-url">Endpoint URL</label>
+          <input
+            type="url"
+            id="input-jev-url"
+            class="form-input mono"
+            placeholder="https://your-api.com/v1/predict"
+            value="https://api.jevmodel.internal/v1/predict"
+          >
+          <span class="form-hint">Accepts POST requests with stock indicators and price action</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-jev-key">API key</label>
+          <input
+            type="password"
+            id="input-jev-key"
+            name="jev_api_key"
+            class="form-input mono"
+            autocomplete="new-password"
+            placeholder="jev_live_sk_..."
+          >
+          <span class="form-hint">Sent via Bearer Authorization header</span>
+        </div>
+
+        <div class="api-feedback-msg" id="api-feedback-msg" style="display: none;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-modal-save">Save configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo">TradeTracker</span>
+        <span class="footer-sub">NSE, BSE & Global equity analysis terminal</span>
+      </div>
+      <div class="footer-right">
+        <span class="footer-note">Built with Flask & TradingView Lightweight Charts</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript App Code -->
+  <script src="/static/js/chart.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
