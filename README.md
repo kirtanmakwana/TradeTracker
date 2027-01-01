@@ -1,83 +1,61 @@
-# Groww Trader Pro & JEV Model Decision Platform
+# TradeTracker
 
-A stock trading analysis platform built with **Flask**, designed with **Groww** aesthetics (sleek dark mode, emerald green accents, high-performance financial charts), real-time stock quotes, technical indicator analytics, and an integrated **JEV Model Trading Decision Station** (Buy / Hold / Sell recommendations, confidence scores, target prices, stop-loss, and risk-reward ratios).
-
----
-
-## 🌟 Key Features
-
-1. **Groww-Inspired Design & Trader UX**:
-   - Signature fintech dark theme (`#0B0E14` obsidian palette with `#00D09C` emerald accents)
-   - Real-time stock quotes, day change, % change, and market indicators
-   - Interactive Day's Range and 52-Week Range sliders
-   - Top trending ticker tape with 1-click stock switching (`GROW`, `AAPL`, `NVDA`, `TSLA`, `MSFT`, `RELIANCE`, `TCS`)
-   - Intelligent company autocomplete search (`⌘K` or `/`) supporting both company names (e.g., "Grow", "Apple", "Tesla", "Reliance") and ticker symbols
-
-2. **TradingView Lightweight Charts Integration**:
-   - Interactive Candlestick and Area/Line charts
-   - Multiple timeframes: **1D**, **5D**, **1M**, **6M**, **1Y**, **5Y**, **ALL**
-   - Technical Overlay Indicators: **SMA 20**, **SMA 50**, **EMA 200**, **Bollinger Bands**
-   - Sub-Indicator Panels: **RSI (14)** with overbought/oversold zones, **MACD (12, 26, 9)** histogram & signal lines, and **Volume Profile**
-   - High-DPI crosshair tooltips syncing exact Date, Open, High, Low, Close, and Volume
-
-3. **JEV Model Trading Decision Station**:
-   - **Recommendation Badge**: Glowing `STRONG BUY`, `BUY`, `HOLD`, `SELL`, or `STRONG SELL`
-   - **Interactive Speedometer Gauge**: Visual needle pointing from -100 to +100 based on quantitative score
-   - **Model Confidence Meter**: Dynamic radial progress percentage (e.g., `84.5%`)
-   - **Trader Action Plan**:
-     - 📍 Optimal Entry Zone (Accumulation range)
-     - 🎯 Target 1 (Primary short-term target with projected % upside)
-     - 🚀 Target 2 (Extended target)
-     - 🛑 Strict Stop Loss (Risk management level with % drawdown buffer)
-     - ⚖️ Risk / Reward Ratio (e.g., `1 : 2.9`)
-     - ⏱️ Suggested Time Horizon (Intraday, Swing 3–14 days)
-   - **Quantitative Factors Matrix**: Breakdown of RSI momentum, Trend alignment, MACD velocity, and Bollinger volatility
-   - **AI Trader Rationale**: Clear narrative synthesizing technical signals for traders
-
-4. **Trader Analytics & Valuation**:
-   - Simulated Level 2 Market Depth (Bids vs Asks order book ladder)
-   - Classic Floor Pivot Points (R3, R2, R1, Pivot, S1, S2, S3)
-   - Fundamental Valuation Metrics: Market Cap, P/E (Trailing & Forward), P/B, EPS, Dividend Yield, Beta, 10-Day Avg Volume
-   - Company Profile & Business Summary
+**TradeTracker** is a real-time equity analysis and trading terminal covering **NSE**, **BSE**, **IPO listings**, and **Global markets** with interactive TradingView Lightweight Charts, live RSS news with Hinglish short-story summaries, and a quantitative Signal Engine.
 
 ---
 
-## ⚡ How to Connect Your Real JEV API
+## Screenshots
 
-The platform currently runs on the **JEV Model Simulation Engine v2.4 (Dummy API)**.
+### Market Overview, IPOs & Live RSS News
+![TradeTracker Home Dashboard](static/images/dashboard-home.jpg)
 
-When you have your production JEV API ready, you can connect it in two easy ways:
+### Interactive Chart, Signal Engine & Hinglish Tooltips
+![TradeTracker Chart and Signal Engine](static/images/dashboard-chart.png)
 
-### Option A: From the UI (No restart required!)
-1. Click the **"⚡ JEV Model API"** button in the top navigation bar or the **"Configure API"** button in the JEV card.
-2. Select **"⚡ Production JEV API"**.
-3. Enter your **JEV API Endpoint URL** (e.g., `https://your-api.com/v1/predict`) and your **API Key**.
-4. Click **"Save & Apply Configuration"**. The platform will immediately begin sending live market data to your model!
+---
 
-### Option B: Via Environment Variables or Code
-Edit `.env` or set environment variables:
+## Key Features
+
+- **NSE, BSE, IPO & Global Coverage**: Multi-box market overview (`Popular NSE`, `Active & Recent IPOs`, `Popular BSE`, `US & World`) with currency-aware formatting (`₹`, `$`, `£`, `¥`, `€`).
+- **Continuous Live Updates**:
+  - **1s Live Stock Movement**: Auto-updating price, `%` change, day range, volume, and live candlestick updates.
+  - **2s Batch Quotes & Running Ticker**: Continuously scrolling 26-symbol market ribbon (pauses on hover).
+  - **1s Live RSS News**: Auto-prepending Google News RSS feed with topic search popup and click-to-read **Hinglish Short Story** modal.
+- **Interactive Charts**: TradingView Lightweight Charts (`1m`, `5m`, `1H`, `1D`, `5D`, `1M`, `6M`, `1Y`, `5Y`, `ALL`) with smooth zoom, `SMA 20/50`, `EMA 200`, `Bollinger Bands`, `RSI`, `MACD`, `Volume Profile`, and Pivot Points.
+- **Signal Engine**: Quantitative `BUY` / `HOLD` / `SELL` scoring with confidence %, entry zone, `Target 1/2`, `Stop Loss`, and `Risk / Reward`.
+- **Hinglish Hover Tooltips**: Hover over any trading metric or indicator (`P/E`, `RSI`, `Stop Loss`, `Beta`, etc.) for a plain Hinglish explanation.
+
+---
+
+## Quick Start
+
 ```bash
-export JEV_USE_MOCK=false
-export JEV_API_URL="https://your-api.com/v1/predict"
-export JEV_API_KEY="your-production-key"
-```
-Or customize the request/response mapping in [`jev_model/client.py`](file:///home/user/Downloads/Project1/jev_model/client.py).
+git clone https://github.com/kirtanmakwana/TradeTracker.git
+cd TradeTracker
 
----
-
-## 🚀 Running the Project
-
-### 1. Activate Environment
-```bash
-cd /home/user/Downloads/Project1
+python3 -m venv venv
 source venv/bin/activate
-```
+pip install -r requirements.txt
 
-### 2. Start the Server
-```bash
+cp .env.example .env
 python app.py
 ```
-Open your browser and navigate to:
-**`http://127.0.0.1:5000`**
 
-Default view loads company **"GROW"** (U.S. Global Investors, Inc.) with full charts and JEV signals.
+Open `http://127.0.0.1:5000` in your browser.
+
+---
+
+## Tech Stack & API Endpoints
+
+- **Backend**: Python, Flask, `yfinance`, `pandas`, `numpy`, Google News RSS
+- **Frontend**: HTML5, CSS3 (Dark & Light themes), Vanilla JS, TradingView Lightweight Charts
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/tips?market=ALL` | Grouped NSE, BSE, Global & IPO setups with news catalysts |
+| `GET /api/stock/<symbol>` | Company profile, fundamentals & quote |
+| `GET /api/stock/<symbol>/live` | 1-second live price tick |
+| `GET /api/stock/<symbol>/history?timeframe=1M` | OHLCV candlestick & volume data |
+| `GET /api/stock/<symbol>/indicators` | RSI, MACD, Moving Averages, Bollinger & Pivots |
+| `GET /api/news?q=...&symbol=...` | Live RSS market & stock news |
+| `POST /api/news/story` | Hinglish short-story summary for any news article |
